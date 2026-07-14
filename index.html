@@ -55,6 +55,18 @@ h1{font-size:1.45rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+/* ссылка на аналитику ниши */
+.report-link{display:flex;align-items:center;gap:14px;padding:13px 16px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--accent)}
+.report-link:hover{background:var(--surface2)}
+.report-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rl-ico{font-family:var(--mono);font-size:1.1rem;color:var(--accent);flex:0 0 auto}
+.rl-body{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.rl-kicker{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.rl-title{font-size:.9rem;font-weight:600}
+.rl-meta{font-size:.76rem;color:var(--ink2)}
+.rl-cta{flex:0 0 auto;font-size:.8rem;font-weight:600;color:var(--accent);white-space:nowrap}
+@media (max-width:520px){.report-link .rl-cta{display:none}}
+
 /* основная сетка */
 .main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px}
 .main>*{min-width:0}
@@ -157,6 +169,16 @@ table.sense{border-collapse:collapse;width:100%;min-width:520px}
 
   <section class="tabs" role="tablist" aria-label="Ниши" id="tabs"></section>
 
+  <a class="report-link card" id="report_link" href="#" target="_blank" rel="noopener" aria-label="Аналитика ниши">
+    <span class="rl-ico" aria-hidden="true">↗</span>
+    <span class="rl-body">
+      <span class="rl-kicker">Аналитика ниши · инвест-заметка ZoomSelling</span>
+      <span class="rl-title" id="rl_title"></span>
+      <span class="rl-meta" id="rl_meta"></span>
+    </span>
+    <span class="rl-cta">Открыть разбор</span>
+  </a>
+
   <div class="main">
     <section class="card panel" aria-label="Параметры ниши">
       <h2>Параметры · <span id="p_name"></span></h2>
@@ -229,6 +251,7 @@ var NICHES = {
   toys: {
     key:"toys", name:"Хранение игрушек", corridor:"премиум 70–110K · лидер 131K",
     cat:"Детские товары → Детская комната → Хранение игрушек",
+    report:{url:"https://ckimework-commits.github.io/uzum-hranenie-igrushek-report/", verdict:"Вердикт: заходить точечно (премиум-формат)", snapshot:"снимок 11.07.2026"},
     presets:[[95000,"центр 95K"],[110000,"потолок 110K"],[131000,"лидер 131K"]],
     asp:95000, comm:20, commNote:"базовая ставка тарифника, скидки не учитываются",
     liters:14, logi:8500, pack:1500, stor:700, retRate:5, retCost:8000, drr:15, wd:1, landed:30000,
@@ -254,6 +277,7 @@ var NICHES = {
   },
   pajamas: {
     key:"pajamas", name:"Пижамы женские", corridor:"ядро 90–150K · 83% выручки в 50–150K",
+    report:{url:"https://ckimework-commits.github.io/uzum-pizhamy-report/", verdict:"Вердикт: заходить с дифференциацией (100% хлопок, комплект)", snapshot:"снимок 11.07.2026"},
     cat:"Одежда → Женская одежда → Домашняя одежда → Пижамы",
     presets:[[119000,"центр 119K"],[150000,"потолок 150K"]],
     asp:119000, comm:25, commNote:"базовая ставка тарифника (скидки на категорию нет)",
@@ -281,6 +305,7 @@ var NICHES = {
   },
   notebooks: {
     key:"notebooks", name:"Блокноты", corridor:"ядро 40–60K · 29,5% выручки",
+    report:{url:"https://ckimework-commits.github.io/uzum-bloknoty-report/", verdict:"Вердикт: заходить в дифференцированный сегмент (замок/тематика)", snapshot:"снимок 12.07.2026"},
     cat:"Канцтовары → Бумажная продукция → Блокноты и записные книжки",
     presets:[[55000,"центр 55K"],[60000,"потолок 60K"]],
     asp:55000, comm:20, commNote:"базовая ставка тарифника, скидки не учитываются",
@@ -515,7 +540,22 @@ function renderSegments(){
     : "";
 }
 
-function renderAll(){ renderTabs(); renderInputs(); renderOutputs(); renderSegments(); }
+function renderReport(){
+  var n = NICHES[active];
+  var el = document.getElementById("report_link");
+  if(!el) return;
+  if(n.report && n.report.url){
+    el.style.display = "flex";
+    el.href = n.report.url;
+    document.getElementById("rl_title").textContent = n.name + " — стоит ли заходить";
+    document.getElementById("rl_meta").textContent =
+      (n.report.verdict || "") + (n.report.snapshot ? " · " + n.report.snapshot : "");
+  } else {
+    el.style.display = "none";
+  }
+}
+
+function renderAll(){ renderTabs(); renderInputs(); renderOutputs(); renderSegments(); renderReport(); }
 
 [["g_target","target"],["g_tax","tax"],["g_buf","buf"],["g_rate","rate"]].forEach(function(p){
   document.getElementById(p[0]).addEventListener("input", function(){
