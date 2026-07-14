@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta charset="utf-8">
-<title>Uzum · Максимальная закупка — калькулятор трёх ниш</title>
+<title>Uzum · Максимальная закупка — калькулятор ниш</title>
 <style>
 :root{
   --bg:#f7f6fb; --surface:#ffffff; --surface2:#efedf6; --ink:#1d1a26; --ink2:#5c5670;
@@ -46,7 +46,7 @@ h1{font-size:1.45rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .field .hint{font-size:.68rem;color:var(--ink2);margin-top:3px}
 
 /* переключатель ниш */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .tab{cursor:pointer;text-align:left;padding:13px 15px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--sans)}
 .tab .t-name{font-weight:700;font-size:.95rem}
 .tab .t-cor{font-size:.72rem;color:var(--ink2);margin-top:2px}
@@ -70,7 +70,7 @@ h1{font-size:1.45rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
 /* основная сетка */
 .main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px}
 .main>*{min-width:0}
-@media (max-width:760px){.main{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}}
+@media (max-width:760px){.main{grid-template-columns:1fr}}
 .panel{padding:16px}
 .panel h2{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:0 0 12px;font-weight:700}
 .plist{display:flex;flex-direction:column;gap:10px}
@@ -235,7 +235,7 @@ table.sense{border-collapse:collapse;width:100%;min-width:520px}
     <strong>Допущения и источники</strong>
     <ul>
       <li><b>Закупка (landed)</b> — цена единицы, доставленной до вашего склада в Узбекистане: закуп у поставщика + карго/доставка + таможенные платежи. <b>Без</b> фуллфилмента Uzum — логсбор, хранение и упаковка посчитаны отдельными строками; брак и валютный риск — буфером «брак + FX».</li>
-      <li>Комиссии — только базовые ставки тарифника, <span class="warn-note">все временные скидки на тарифы принципиально не закладываются</span>: хранение игрушек 20%, пижамы женские 25%, блокноты 20%. Действующие промо-ставки (18% игрушки, 11% блокноты, до 19.07.2026) — разовый upside, не база для закупки.</li>
+      <li>Комиссии — только базовые ставки тарифника, <span class="warn-note">все временные скидки на тарифы принципиально не закладываются</span>: хранение игрушек 20%, пижамы женские 25%, блокноты 20%, пледы 22%. Действующие промо-ставки (18% игрушки, 11% блокноты, до 19.07.2026) — разовый upside, не база для закупки.</li>
       <li>Логсбор по официальной формуле от литража упаковки; хранение — консервативный резерв (FBO 0–60 дней оборачиваемости — бесплатно); вывод средств 1%.</li>
       <li>Возвраты: ставка × стоимость обработки — оценки из инвест-заметок (текстиль ~10%, остальное ~5%).</li>
       <li>Налог с оборота: ориентировочно ИП ~1% (до 1 млрд UZS), юрлицо ~4% — уточнить под свою форму; брак+FX — буфер к закупочной цене.</li>
@@ -331,9 +331,38 @@ var NICHES = {
        chars:"Подарочный набор: блокнот + ручка (+ коробка), мужская/деловая или романтическая тематика. Требует чека 140 000–160 000 и подарочной упаковки.",
        tops:[{n:"Мужской подарочный набор с ручкой — Globus", p:"145 840", m:"373 отзыва · упущ. 5M"}]}
     ]
+  },
+  pledy: {
+    key:"pledy", name:"Пледы", corridor:"ядро 150–250K · деньги и объём вместе",
+    report:{url:"https://ckimework-commits.github.io/uzum-pledy-report/", verdict:"Вердикт: заходить (премиум-форматы, зимний пик)", snapshot:"снимок 14.07.2026"},
+    cat:"Товары для дома → Текстиль → Пледы и покрывала → Пледы",
+    presets:[[200000,"центр 200K"],[250000,"потолок 250K"],[150000,"лето 150K"]],
+    asp:200000, comm:22, commNote:"базовая ставка тарифника (скидки на категорию нет)",
+    liters:40, logi:15000, pack:2000, stor:1000, retRate:8, retCost:15000, drr:15, wd:1, landed:60000,
+    search:{label:"поиск «плед» в категории Пледы и покрывала", url:"https://uzum.uz/ru/search?query=%D0%BF%D0%BB%D0%B5%D0%B4&categoryId=13533"},
+    segments:[
+      {band:"< 100 000", share:"3,8% выручки · 6,1% штук", tag:"тонкий низ", tone:"bad",
+       chars:"Тонкий флисовый/микрофибровый плед, малый размер (1-спальный). Низ рынка — почти нет спроса, для старта не интересен.",
+       tops:[]},
+      {band:"100 000–150 000", share:"23,3% выручки · 27,1% штук", tag:"нижнее ядро · лето", tone:"",
+       chars:"Летний формат: бамбук/вафельная текстура, стёганое лёгкое одеяло-плед, однослойное. Сезон — тёплое время; конкурентный сегмент.",
+       tops:[{n:"Плед-покрывало, вафельная текстура — Matraschi", p:"133 338", m:"23 отзыва · растёт"},
+             {n:"Зимнее одеяло клетчатое с бабочками 200×225 — BELLEZZE_home", p:"116 592", m:"225 отзывов"}]},
+      {band:"150 000–200 000", share:"31,4% выручки · 26,1% штук", tag:"целевой коридор · ядро выручки", tone:"target",
+       chars:"Зимний плед wellsoft — мягкий пушистый, толстый, ~2–2,5 кг, 2-спальный, двухслойный. Крупнейший сегмент по деньгам. Высокий чек впитывает объёмную логистику и фикс-сборы.",
+       tops:[{n:"Плед wellsoft, мягкий пушистый 2,5 кг — WellSoft_365", p:"182 333", m:"960 отзывов"},
+             {n:"Зимний плед, толстый двухслойный — BELLEZZE_home", p:"193 832", m:"703 отзыва · +96% к зиме"},
+             {n:"Покрывало-плед накидка 170–220 см — Geometrica", p:"197 448", m:"85 отзывов"}]},
+      {band:"200 000–250 000", share:"22,9% выручки · 31,3% штук", tag:"целевой коридор · ядро штук", tone:"target",
+       chars:"Премиум-зима: толстый двухслойный либо стёганый бамбук 1–2-спальный, крупные размеры. Крупнейший сегмент по штукам. Лидер ниши здесь, с большой упущенной выручкой — спрос превышает предложение.",
+       tops:[{n:"Одеяло-плед летнее, стёганое из бамбука 1–2-спальное — hozmag (лидер)", p:"212 219", m:"137 отзывов · упущ. 43M"}]},
+      {band:"250 000+", share:"18,1% выручки · 9,2% штук", tag:"премиум-хвост", tone:"",
+       chars:"Дизайнерские наборы, евро-размер, премиум-материалы (хвост тянется до ₩800K). Только как расширение линейки под верх спроса.",
+       tops:[]}
+    ]
   }
 };
-var ORDER = ["toys","pajamas","notebooks"];
+var ORDER = ["toys","pajamas","notebooks","pledy"];
 var active = "toys";
 var G = { target:20, tax:1, buf:4, rate:11950 };
 
